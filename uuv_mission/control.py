@@ -1,0 +1,14 @@
+# control.py
+
+class PDController:
+    def __init__(self, kp=0.15, kd=0.6):
+        self.kp = kp
+        self.kd = kd
+        self.prev_error = 0.0
+
+    def compute(self, reference, observation):
+        error = reference - observation
+        derivative = error - self.prev_error
+        control = self.kp * error + self.kd * derivative
+        self.prev_error = error
+        return control
