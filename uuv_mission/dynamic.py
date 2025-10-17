@@ -4,6 +4,10 @@ import numpy as np
 import matplotlib.pyplot as plt
 from .terrain import generate_reference_and_limits
 
+import pandas as pd
+import numpy as np
+
+
 class Submarine:
     def __init__(self):
 
@@ -75,8 +79,18 @@ class Mission:
 
     @classmethod
     def from_csv(cls, file_name: str):
-        # You are required to implement this method
-        pass
+        # Load the CSV using pandas
+        data = pd.read_csv(file_name)
+
+        # Extract each column as a NumPy array
+        reference = data["reference"].to_numpy()
+        cave_height = data["cave_height"].to_numpy()
+        cave_depth = data["cave_depth"].to_numpy()
+
+        # Return a new Mission instance
+        return cls(reference, cave_height, cave_depth)
+   
+
 
 
 class ClosedLoop:
@@ -100,7 +114,7 @@ class ClosedLoop:
             # Call your controller here
             self.plant.transition(actions[t], disturbances[t])
 
-        return Trajectory(positions)
+        return Trajectory(positions)    
         
     def simulate_with_random_disturbances(self, mission: Mission, variance: float = 0.5) -> Trajectory:
         disturbances = np.random.normal(0, variance, len(mission.reference))
